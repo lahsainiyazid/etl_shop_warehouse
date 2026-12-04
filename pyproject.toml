@@ -1,0 +1,22 @@
+[project]
+name = "elt-warehouse"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Lahsaini Yazid", email = "lahsainitv@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "dotenv>=0.9.9",
+    "notebook>=7.6.5",
+    "pandas>=3.1.2",
+    "psycopg[binary]>=3.3.9",
+]
+
+[project.scripts]
+elt-warehouse = "elt_warehouse:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"

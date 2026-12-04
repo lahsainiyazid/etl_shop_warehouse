@@ -29,7 +29,13 @@ raw_products:str="""
   category text , 
   unit_price text ) 
     """
-
+raw_watermark:str="""
+   CREATE TABLE IF NOT EXISTS raw.watermarks 
+   (table_name text primary key ,
+    last_id text,
+    last_timestamp timestamp ,
+    processed_at timestamp default now());
+    """
 
 
 def create_raw_tables(url=db_url):
@@ -38,6 +44,7 @@ def create_raw_tables(url=db_url):
             cur.execute(raw_customers)
             cur.execute(raw_orders)
             cur.execute(raw_products)
+            cur.execute(raw_watermark)
 
 if __name__=="__main__":
     create_raw_tables()
