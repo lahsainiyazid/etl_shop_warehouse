@@ -2,45 +2,45 @@ import psycopg
 from db_url import db_url 
 
 
-staging_orders:str="""
-    CREATE TABLE IF NOT EXISTS staging.orders
-    (order_id integer primary key,
-    customer_id integer references staging.customers(customer_id) not null ,
-    product_id integer references staging.products(product_id) not null ,
-    quantity integer not null ,
-    order_date timestamp not null ,
-    status text not null ,
-    updated_at timestamp not null ,
-    check (quantity>0),
-    check (updated_at>=order_date),
-    check (status in ('completed','pending','cancelled','unknown'))
-    )
+
+
+
+orders_table:str="""
+ DROP TABLE IF EXISTS staging.orders cascade 
+  CREATE TABLE IF NOT EXISTS staging.orders as 
+  select distinct on (order_id)
+  order_id::int 
+  customer_id::int 
+  product_id::int 
+  quantity::numeric 
+  order_date::timestamp 
+  coalesce(NULLIF(TRIM(status,'')),'unknown') as status 
+  updated_at::timestamp 
+  alter table 
+  add primary key (order_id),
+  alter customer_id set not null 
+  add check (quanity>=0)
+  add check (status in ('completed','pending','cancelled','unknown'));
     """
-staging_customers:str="""
-      CREATE TABLE IF NOT EXISTS staging.customers
-     (customer_id integer primary key , 
-     full_name text not null ,
-     email text not null ,
-     signup_date timestamp not null , 
-     updated_at timestamp not null, 
-     check (updated_at>=signup_date));
-      """
-staging_products:str="""
-       CREATE TABLE IF NOT EXISTS staging.products
-       (product_id integer primary key ,
-       name text not null ,
-       category text not null ,
-       unit_price numeric(14,2) not null ,
-       check (unit_price>=0)
-       );
-      """
-def create_staging_tables(url=db_url):
-    with psycopg.connect(url) as conn:
+customers_table:str="""
+ DROP TABLE IF EXISTS staging.customers  cascade 
+ CREATE TABLE IF NOT EXISTS staging.customer as 
+ select distinct on (customer_id)
+ customer_id::integer,
+ coalesce(NULLIF(TRIM('full_name'),''),unknown) as full_name 
+ coalesce(NULLIF(TRIM('full_name'),''),unknown) as email 
+ coalesce(NULLIF(TRIM(lower('city')),''),unknown) as city 
+ signup_date::timestamp 
+ updated_at::timestamp 
+ alter table 
+ add primary key customer_id 
+    """
+def create_staging_tables():
+    with psycopg.connect() as conn:
         with conn.cursor() as cur:
-            for stmt in (staging_products,staging_customers,staging_orders):
+            for stmt in ():
                 cur.execute(stmt)
-    print("Successfuly created staging tables")
-    
+    print("Successfuly created staging tables!")            
 
 
 
