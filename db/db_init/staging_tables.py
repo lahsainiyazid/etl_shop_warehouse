@@ -28,21 +28,21 @@ customers_table:str="""
  coalesce(NULLIF(TRIM(full_name),''),'unknown') as full_name, 
  coalesce(NULLIF(TRIM(full_name),''),'unknown') as email ,
  coalesce(NULLIF(TRIM(lower(city)),''),'unknown') as city ,
- signup_date::timestamp ,
- updated_at::timestamp 
+ to_date(sign_up_date,'DD/MM/YYYY') as sign_up_date ,
+ to_date(updated_at,'DD/MM/YY') as updated_at  
  from raw.customers;
  alter table staging.customers 
- add primary key customer_id,
+ add primary key (customer_id),
  add check(signup_date>=updated_at);
     """
 products_table:str="""
    DROP TABLE IF EXISTS staging.products cascade;
-   CREATE TABLE IF NOT EXISTS staging.product as 
+   CREATE TABLE IF NOT EXISTS staging.products as 
    select distinct on (product_id)
    product_id::integer,
    coalesce(NULLIF(TRIM(name),''),'unknown') as name,
    coalesce(NULLIF(TRIM (category),''),'unknown') as category, 
-    
+   replace(regexp_replace(unit_price,'mad','','gi'),',','.')::numeric as unit_price  
    from raw.products;
    alter table staging.products 
     add primary key (product_id),
